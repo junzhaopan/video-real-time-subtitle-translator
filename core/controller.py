@@ -24,7 +24,7 @@ from .exporting import (
     default_export_name,
 )
 from .pipeline import OcrWorker, TranslateWorker
-from .screen_utils import qimage_to_bgr
+from .screen_utils import grab_screen_rect
 from .subtitle_tracker import SubtitleTracker, TrackerEvent
 from .translator import resolve_direction
 from ui.overlay import SelectionOverlay
@@ -132,19 +132,7 @@ class AppController(QObject):
             screen = QGuiApplication.screenAt(rect.center()) or QGuiApplication.primaryScreen()
             if screen is None:
                 return None
-            sg = screen.geometry()
-            inter = rect.intersected(sg)
-            if inter.width() < 8 or inter.height() < 8:
-                return None
-            pixmap = screen.grabWindow(
-                0, inter.x(), inter.y(), inter.width(), inter.height()
-            )
-            if pixmap.isNull():
-                return None
-            img = pixmap.toImage()
-            if img.width() <= 0 or img.height() <= 0:
-                return None
-            return qimage_to_bgr(img)
+            return grab_screen_rect(screen, rect)
         except Exception:
             return None
 

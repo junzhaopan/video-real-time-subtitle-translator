@@ -4,14 +4,14 @@
 ;   ISCC.exe installer.iss /DAppSourceDir="C:\Users\75882\Desktop\字幕同传"
 ; 不传 AppSourceDir 时默认取 ..\build\dist\字幕同传（build_exe.bat 的产物）。
 ;
-; 产物在 ..\build_tools\dist_installer\字幕同传-1.0.0-安装包.exe
+; 产物在 ..\build_tools\dist_installer\字幕同传-1.0.1-安装包.exe
 
 #ifndef AppSourceDir
   #define AppSourceDir "..\build\dist\字幕同传"
 #endif
 
 #define MyAppName "字幕同传"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "字幕同传"
 #define MyAppExeName "字幕同传.exe"
 
@@ -21,7 +21,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} 安装程序
 VersionInfoProductName={#MyAppName}

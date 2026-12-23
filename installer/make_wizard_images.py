@@ -81,7 +81,7 @@ def make_big() -> None:
     d.line((44, 218, 120, 218), fill=(51, 72, 110), width=1)
     center_text(232, "本机 OCR 识别", font(10), MUTED)
     center_text(247, "离线模型翻译", font(10), MUTED)
-    center_text(288, "v1.0.0", font(9), (70, 86, 116))
+    center_text(288, "v1.0.1", font(9), (70, 86, 116))
 
     img.save(OUT / "wizard.bmp", "BMP")
 

@@ -1,11 +1,11 @@
-# 字幕同传 v0.1
+# 字幕同传 v1.0.1
 
 实时视频字幕识别与翻译小工具：用截图软件风格的**选区框**框住正在播放的视频字幕，软件持续抓取框内画面 → 本机 OCR 识别 → **默认用本地离线模型翻译** → 每句原文和译文按顺序出现在主面板的台词列表里，可复制、导出。
 
 - **默认零第三方接口**：OCR（RapidOCR / PP-OCRv4 中英模型）与翻译（Helsinki opus-mt 中英双向，CTranslate2 int8）全部在你电脑上运行，不联网、不上传画面或文字。
 - 在线翻译（必应 + MyMemory）、DeepL、OpenAI 兼容接口只是设置里的可选项，只有你主动选择才会联网。
 
-> 当前版本：**v1.0.0**。提供两种成品：桌面 **`字幕同传-1.0.0-安装包.exe`**（下一步 → 下一步安装向导，自动建快捷方式、可卸载）和免安装绿色版 `字幕同传\字幕同传.exe`；两者都自带全部运行库与离线模型，不需要装 Python。
+> 当前版本：**v1.0.1**。提供两种成品：桌面 **`字幕同传-1.0.1-安装包.exe`**（下一步 → 下一步安装向导，自动建快捷方式、可卸载）和免安装绿色版 `字幕同传\字幕同传.exe`；两者都自带全部运行库与离线模型，不需要装 Python。
 
 ---
 
@@ -13,7 +13,7 @@
 
 ### 方式一：安装版（推荐，下一步 → 下一步）
 
-双击桌面上的 **`字幕同传-1.0.0-安装包.exe`**，按向导弹几次「下一步」即可：
+双击桌面上的 **`字幕同传-1.0.1-安装包.exe`**，按向导弹几次「下一步」即可：
 
 1. **许可协议** → 选「我同意此协议」；**选择目标位置**（默认 `C:\Users\你的用户名\AppData\Local\Programs\字幕同传`，普通用户权限即可，不弹 UAC）；**选择附加任务**（默认勾选创建桌面快捷方式）；点「安装」→「完成」。
 2. 安装完成后完成页默认勾选「运行 字幕同传」，也可以之后从桌面快捷方式或开始菜单「字幕同传」启动。
@@ -183,7 +183,7 @@ xcopy /E /I /Y models build\dist\字幕同传\models
 
 ## 制作安装包（Inno Setup）
 
-桌面上的 **`字幕同传-1.0.0-安装包.exe`** 由开源工具 **Inno Setup 6** 制作，脚本在 `installer\installer.iss`：
+桌面上的 **`字幕同传-1.0.1-安装包.exe`** 由开源工具 **Inno Setup 6** 制作，脚本在 `installer\installer.iss`：
 
 ```powershell
 # 先有绿色版目录（build_exe.bat 的产物 build\dist\字幕同传），然后：
@@ -194,12 +194,12 @@ build_tools\InnoSetup605\app\ISCC.exe installer\installer.iss
 build_tools\InnoSetup605\app\ISCC.exe "/DAppSourceDir=C:\Users\75882\Desktop\字幕同传" installer\installer.iss
 ```
 
-- **产物**：`build_tools\dist_installer\字幕同传-1.0.0-安装包.exe`（约 255MB，LZMA2/max 压缩，编译约 100 秒）。
+- **产物**：`build_tools\dist_installer\字幕同传-1.0.1-安装包.exe`（约 255MB，LZMA2/max 压缩，编译约 100 秒）。
 - **安装行为**：中文向导（欢迎/许可/目标目录/附加任务/安装/完成），`PrivilegesRequired=lowest` 安装到 `%LOCALAPPDATA%\Programs\字幕同传`，无需管理员权限、不弹 UAC；默认创建桌面快捷方式与开始菜单「字幕同传」「卸载 字幕同传」；写入 `HKCU\...\Uninstall\{7E2F…}_is1` 卸载项（设置→应用里可见）；卸载时通过 `[UninstallDelete]` 一并删除运行生成的 `data\`。
 - **不想装 Inno Setup**：`build_tools\InnoSetup605\` 是用 innoextract 从官方 `innosetup-6.0.5.exe` 解出来的便携编译器（`ISCC.exe` + `ISCCmplr.dll` + `Setup.e32` 等，约 11MB，已加入 `.gitignore`），解压即用。
 - **中文界面**：`installer\ChineseSimplified.isl` 来自官方 issrc 仓库 `Files/Languages/Unofficial`（6.0.3+ 版本）；`[Languages]` 指向它即可。注意 `installer.iss` 必须保存为 **UTF-8 with BOM**，否则中文会被 Inno 当 ANSI 解析。
 - **配图**：`installer\make_wizard_images.py` 用 Pillow 按软件品牌色（`#6D8BFF`/`#8B5CF6`、深色底）生成 `wizard.bmp`(164×314) 与 `wizard_small.bmp`(55×58)。
-- 命令行静默安装 / 卸载（脚本自动化用）：`字幕同传-1.0.0-安装包.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="D:\某目录"`；卸载 `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`。在 Git Bash 里调用时要加 `MSYS2_ARG_CONV_EXCL="*"`，否则 MSYS 会把 `/VERYSILENT` 当路径改写掉。
+- 命令行静默安装 / 卸载（脚本自动化用）：`字幕同传-1.0.1-安装包.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="D:\某目录"`；卸载 `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`。在 Git Bash 里调用时要加 `MSYS2_ARG_CONV_EXCL="*"`，否则 MSYS 会把 `/VERYSILENT` 当路径改写掉。
 
 ## 运行测试
 
@@ -210,7 +210,7 @@ build_tools\InnoSetup605\app\ISCC.exe "/DAppSourceDir=C:\Users\75882\Desktop\字
 
 ## 技术细节
 
-- **抓屏**：`QScreen.grabWindow(0, x, y, w, h)` 只抓选区，返回 `QImage::Format_BGR888` → numpy；主线程定时抓帧，上一帧 OCR 未完成就跳过本帧，避免堆积。
+- **抓屏**：`QScreen.grabWindow(0, x, y, w, h)` 只抓选区，返回 `QImage::Format_BGR888` → numpy；主线程定时抓帧，上一帧 OCR 未完成就跳过本帧，避免堆积。**坐标必须相对该屏幕左上角**（`core/screen_utils.grab_screen_rect()` 用 `inter.x() - screen.geometry().x()` 换算）：主屏原点为 (0,0) 时全局坐标与相对坐标相同，但在副屏/混合 DPI 屏上传全局坐标会抓到全黑图像，OCR 永远为空。高 DPI 屏返回的是物理像素尺寸（逻辑 760×124 → 1140×186），OCR 直接使用更清晰的物理像素。
 - **OCR**：RapidOCR（`rapidocr-onnxruntime` 1.4.4，PP-OCRv4 det + rec，中英混排）。针对字幕条把检测最大边限制为 960（默认按短边放大到 736 会把字幕条放大数倍、耗时约 600ms，调整后约 70–90ms/帧）；过小的选区会先放大再识别。结果按纵向重叠合并成行、从左到右排序。
 - **翻译**：opus-mt 模型用 `ct2-transformers-converter --quantization int8` 转换；运行时用 `ctranslate2.Translator` + `sentencepiece`（中文路径下 SentencePiece 改为读字节流加载以兼容非 ASCII 目录）。英译中会去掉模型在中文分句间留下的空格；双语字幕（中英两行）会保留原语言行并与译文去重。
 - **线程模型**：主线程负责界面与抓屏；`OcrWorker`、`TranslateWorker` 两个常驻线程各自通过队列串行处理，结果用 Qt 信号回主线程；每张卡片带 `ver`，渐进更新或清空后到达的过期译文会被丢弃。
@@ -221,6 +221,7 @@ build_tools\InnoSetup605\app\ISCC.exe "/DAppSourceDir=C:\Users\75882\Desktop\字
 - **监听中选区框是隐藏的**，此时不能拖动；点主面板「暂停监听」即可让它重新显示并调整，再点「继续」恢复（选区位置不变）。
 - 只有把字幕**完整框进选区**才能读到整句：框太窄会在边缘截断文字（建议框比字幕宽出 10–20px，单行高约 60–110px）。
 - 独占全屏（DirectX exclusive）游戏画面可能抓不到；普通播放器、浏览器（B 站/YouTube 等）和窗口化视频正常。
+- 选区框可以拖到任意一块显示器上（多屏、不同缩放比例均可），抓屏按选区所在屏幕裁剪。
 - 本地模型译文质量中等（明显好于逐词直译，但不如大模型/DeepL）；对口语、专有名词可能生硬，可切在线或填 API Key 对比。
 - 默认没有全局快捷键、系统托盘、开机自启；关闭主面板即退出程序。
 - 依赖 `models/` 与 `.venv/` 目录完整；搬移软件时请整个文件夹一起移动（路径含中文已适配）。

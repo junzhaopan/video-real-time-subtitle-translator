@@ -254,6 +254,93 @@ def test_screen_utils() -> None:
         check(f"{w}x{h} 源图释放后数据仍有效", tuple(int(v) for v in arr[h - 1, w - 1]) == (50, 100, 200))
 
 
+def test_grab_coords() -> None:
+    """回归：非主屏/混合 DPI 下抓屏必须传屏幕相对坐标（传全局坐标会抓到全黑）。"""
+    print("== 抓屏坐标（多屏/高 DPI）==")
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QColor, QImage
+
+    from core.screen_utils import grab_screen_rect
+
+    class FakePixmap:
+        def __init__(self, img):
+            self._img = img
+
+        def isNull(self):
+            return self._img is None
+
+        def toImage(self):
+            return self._img
+
+    class FakeScreen:
+        def __init__(self, geom):
+            self._geom = QRect(*geom)
+            self.calls = []
+
+        def geometry(self):
+            return QRect(self._geom)
+
+        def grabWindow(self, win, x, y, w, h):
+            self.calls.append((win, x, y, w, h))
+            img = QImage(w, h, QImage.Format.Format_BGR888)
+            img.fill(QColor(10, 20, 30))
+            return FakePixmap(img)
+
+    # 1) 副屏：原点在主屏下方 (-630, 1080)，选区在副屏内
+    scr = FakeScreen((-630, 1080, 1707, 1067))
+    arr = grab_screen_rect(scr, QRect(-168, 1925, 760, 112))
+    check("副屏：抓到图像且尺寸正确", arr is not None and arr.shape == (112, 760, 3), None if arr is None else arr.shape)
+    check("副屏：传给 grabWindow 的是屏幕相对坐标（不是全局 -168,1925）",
+          scr.calls[-1:] == [(0, 462, 845, 760, 112)], str(scr.calls))
+    check("副屏：返回独立内存图像", arr is not None and arr.base is None)
+
+    # 2) 主屏：原点 (0,0) 时相对坐标与全局相同
+    scr2 = FakeScreen((0, 0, 1920, 1080))
+    grab_screen_rect(scr2, QRect(580, 799, 760, 112))
+    check("主屏：坐标与之前一致", scr2.calls[-1:] == [(0, 580, 799, 760, 112)], str(scr2.calls))
+
+    # 3) 选区部分超出屏幕：只抓屏幕内部分
+    scr3 = FakeScreen((-630, 1080, 1707, 1067))
+    arr3 = grab_screen_rect(scr3, QRect(-700, 2000, 760, 112))
+    check("跨屏：按屏幕内交集抓取", scr3.calls[-1:] == [(0, 0, 920, 690, 112)] and arr3 is not None and arr3.shape == (112, 690, 3), str(scr3.calls))
+
+    # 4) 完全在屏幕外：不调用抓屏，返回 None
+    scr4 = FakeScreen((0, 0, 1920, 1080))
+    arr4 = grab_screen_rect(scr4, QRect(-500, 2000, 760, 112))
+    check("屏幕外：返回 None 且不调用 grabWindow", arr4 is None and scr4.calls == [], str(scr4.calls))
+
+    # 5) 真实多屏环境（若存在副屏）验证实抓非全黑
+    try:
+        from PySide6.QtWidgets import QApplication
+        from PySide6.QtGui import QGuiApplication
+
+        app = QApplication.instance() or QApplication([])
+        screens = QGuiApplication.screens()
+        secondary = [s for s in screens if s.geometry().topLeft().x() != 0 or s.geometry().topLeft().y() != 0]
+        if secondary:
+            s2 = secondary[0]
+            g = s2.geometry()
+            dpr = s2.devicePixelRatio()
+            r = QRect(g.x() + g.width() // 2 - 200, g.y() + g.height() // 2 - 50, 400, 100)
+            real = grab_screen_rect(s2, r)
+            # 高 DPI 屏上返回的是物理像素尺寸（逻辑尺寸 × DPR），宽高至少不小于逻辑尺寸
+            ok = (
+                real is not None
+                and real.shape[2] == 3
+                and real.shape[0] >= 100 and real.shape[1] >= 400
+                and float(real.mean()) > 1.0
+            )
+            check(
+                f"副屏实抓 {s2.name()} 非全黑（{None if real is None else real.shape}，dpr={dpr}，mean={0.0 if real is None else round(float(real.mean()), 1)}）",
+                ok,
+            )
+        else:
+            print("  [SKIP] 当前环境只有一块屏幕，跳过副屏实抓")
+    except Exception as exc:  # pragma: no cover
+        print("  [SKIP] 真实屏幕测试异常：", exc)
+
+
+
 if __name__ == "__main__":
     print("Python:", sys.version.split()[0], "| 项目目录:", ROOT)
     print("本地模型状态:", local_model_status())
@@ -262,5 +349,6 @@ if __name__ == "__main__":
     test_ocr()
     test_exporting()
     test_screen_utils()
+    test_grab_coords()
     print(f"\n合计通过 {PASS} 项，失败 {FAIL} 项")
     sys.exit(1 if FAIL else 0)
