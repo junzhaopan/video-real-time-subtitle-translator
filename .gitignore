@@ -1,0 +1,28 @@
+# 虚拟环境（体积大，用 requirements.txt 还原）
+.venv/
+venv/
+env/
+
+# 本地模型文件（几十 MB 到 GB，单独下载，不进仓库）
+models/
+
+# 打包产物 / 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+*.spec
+
+# 运行数据与日志
+data/*.log
+logs/
+*.log
+
+# 本地工具目录
+.workbuddy/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
