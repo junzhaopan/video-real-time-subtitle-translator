@@ -5,11 +5,41 @@
 - **默认零第三方接口**：OCR（RapidOCR / PP-OCRv4 中英模型）与翻译（Helsinki opus-mt 中英双向，CTranslate2 int8）全部在你电脑上运行，不联网、不上传画面或文字。
 - 在线翻译（必应 + MyMemory）、DeepL、OpenAI 兼容接口只是设置里的可选项，只有你主动选择才会联网。
 
-> 当前版本：**v0.1（初版）**，源码方式运行（已附带 `.venv` 虚拟环境与离线模型，开箱即用）。
+> 当前版本：**v1.0.0**。提供两种成品：桌面 **`字幕同传-1.0.0-安装包.exe`**（下一步 → 下一步安装向导，自动建快捷方式、可卸载）和免安装绿色版 `字幕同传\字幕同传.exe`；两者都自带全部运行库与离线模型，不需要装 Python。
 
 ---
 
 ## 快速开始
+
+### 方式一：安装版（推荐，下一步 → 下一步）
+
+双击桌面上的 **`字幕同传-1.0.0-安装包.exe`**，按向导弹几次「下一步」即可：
+
+1. **许可协议** → 选「我同意此协议」；**选择目标位置**（默认 `C:\Users\你的用户名\AppData\Local\Programs\字幕同传`，普通用户权限即可，不弹 UAC）；**选择附加任务**（默认勾选创建桌面快捷方式）；点「安装」→「完成」。
+2. 安装完成后完成页默认勾选「运行 字幕同传」，也可以之后从桌面快捷方式或开始菜单「字幕同传」启动。
+3. 卸载：Windows「设置 → 应用 → 已安装的应用」里卸载「字幕同传」，或用开始菜单里的「卸载 字幕同传」。卸载会同时删除 `data` 配置与快捷方式。
+
+安装版安装后的目录结构与绿色版相同（`字幕同传.exe` + `_internal\` + `models\` + `data\` + `unins000.exe`）。
+安装包本身用开源 **Inno Setup 6** 制作（中文向导），不会联网、不会安装其他捆绑软件。
+
+### 方式二：绿色版（免安装）
+
+双击桌面文件夹 **`字幕同传`** 里的 **`字幕同传.exe`** 即可（Windows 10/11 64 位）。目录结构：
+
+```
+字幕同传\
+├─ 字幕同传.exe          主程序（无控制台窗口，带图标）
+├─ 使用说明.txt          给使用者的说明
+├─ _internal\            运行库（Qt、RapidOCR、onnxruntime、OpenCV、CTranslate2 等）
+├─ models\               离线翻译模型（opus-mt-zh-en / opus-mt-en-zh，共 161MB）
+└─ data\                 首次运行后自动生成：config.json、rapidocr 配置
+```
+
+- 整个文件夹可**整体复制/移动到任意位置**（不要单独挪走 exe，也不要删 `models` 和 `_internal`）。
+- 关闭主面板即退出；删除整个文件夹即卸载，不写注册表。
+- 打包版与源码版功能完全一致，共用同一份 `core/` `ui/` 代码。
+
+### 方式三：源码运行
 
 1. 双击 **`启动字幕同传.bat`**（无控制台窗口）。  
    也可以命令行运行：`.venv\Scripts\python.exe main.py`（能看到日志输出，方便排查）。
@@ -89,7 +119,20 @@
 
 ```
 翻译视频软件/
-├─ 启动字幕同传.bat        双击启动（pythonw，无控制台）
+├─ 启动字幕同传.bat        源码方式启动（pythonw，无控制台）
+├─ build_exe.bat           一键重新打包绿色版 exe（输出到 build\dist\字幕同传\）
+├─ build_installer.bat     构建安装包（Inno Setup，输出到 build_tools\dist_installer\ 并复制到桌面）
+├─ subtitle_translate.spec PyInstaller 打包配置（onedir、无控制台）
+├─ assets/
+│  ├─ app.ico              exe 图标（多尺寸，由界面 logo 生成）
+│  ├─ app.png              图标预览
+│  └─ 使用说明.txt         打包版附带的说明文档源文件
+├─ installer/              安装包工程（Inno Setup）
+│  ├─ installer.iss        安装脚本：中文向导、开始菜单/桌面快捷方式、卸载项
+│  ├─ wizard.bmp           向导左侧配图 164×314
+│  ├─ wizard_small.bmp     向导右上小图 55×58
+│  ├─ ChineseSimplified.isl  Inno Setup 简体中文语言文件（官方 Unofficial 翻译）
+│  └─ make_wizard_images.py  重新生成两张配图
 ├─ main.py                 程序入口
 ├─ requirements.txt        依赖清单
 ├─ README.md
@@ -119,6 +162,45 @@
 └─ .venv/                  Python 3.12 虚拟环境（PySide6-Essentials 等）
 ```
 
+## 打包成 exe
+
+打包用 **PyInstaller 6（onedir + windowed）**，配置在 `subtitle_translate.spec`，双击 `build_exe.bat` 即可重新生成：
+
+```powershell
+# 等价命令（需要 pyinstaller：.venv\Scripts\python.exe -m pip install pyinstaller）
+.venv\Scripts\pyinstaller.exe --noconfirm --clean --workpath build\work --distpath build\dist subtitle_translate.spec
+xcopy /E /I /Y models build\dist\字幕同传\models
+```
+
+产物为 `build\dist\字幕同传\`（约 570MB），把整个文件夹拷走即可。
+
+- **模型外置**：`models\` 不放进 `_internal`，与 exe 同级——`core/config.py` 的 `app_root()` 在 `sys.frozen` 时返回 exe 目录，配置 `data\` 也在 exe 旁边（便携）。
+- **RapidOCR 数据**：`collect_data_files("rapidocr_onnxruntime")` 收集 `config.yaml` 与 3 个 ONNX 模型；运行时按 `__file__` 定位，`_prepare_config()` 每次启动重写 `data\rapidocr_subtitle_config.yaml`（所以文件夹移动后路径自动更新）。
+- **CTranslate2**：其 `__init__.py` 用 `os.add_dll_directory` + glob 加载包目录下的 DLL，需 `collect_dynamic_libs("ctranslate2")` 把 `ctranslate2.dll` / `libiomp5md.dll` 等放进 `_internal\ctranslate2\`。
+- **onnxruntime / OpenCV**：用 PyInstaller 自带 hook 收集 DLL 与 Qt 插件，无需手写。
+- **缩小体积**：spec 的 `excludes` 排除了 torch、transformers、matplotlib、scipy、pandas、tkinter 等未用到的包；体积大头是 OpenCV（126MB）、PySide6（75MB）、CTranslate2（66MB）、onnxruntime（45MB）、离线模型（161MB）。
+- 打包是文件夹版而不是单文件：单文件每次启动都要把 570MB 解压到临时目录，启动会慢很多，也更容易被杀毒软件误报。
+
+## 制作安装包（Inno Setup）
+
+桌面上的 **`字幕同传-1.0.0-安装包.exe`** 由开源工具 **Inno Setup 6** 制作，脚本在 `installer\installer.iss`：
+
+```powershell
+# 先有绿色版目录（build_exe.bat 的产物 build\dist\字幕同传），然后：
+build_installer.bat
+# 等价于：
+build_tools\InnoSetup605\app\ISCC.exe installer\installer.iss
+# 也可以直接指定绿色版目录（比如桌面那份）：
+build_tools\InnoSetup605\app\ISCC.exe "/DAppSourceDir=C:\Users\75882\Desktop\字幕同传" installer\installer.iss
+```
+
+- **产物**：`build_tools\dist_installer\字幕同传-1.0.0-安装包.exe`（约 255MB，LZMA2/max 压缩，编译约 100 秒）。
+- **安装行为**：中文向导（欢迎/许可/目标目录/附加任务/安装/完成），`PrivilegesRequired=lowest` 安装到 `%LOCALAPPDATA%\Programs\字幕同传`，无需管理员权限、不弹 UAC；默认创建桌面快捷方式与开始菜单「字幕同传」「卸载 字幕同传」；写入 `HKCU\...\Uninstall\{7E2F…}_is1` 卸载项（设置→应用里可见）；卸载时通过 `[UninstallDelete]` 一并删除运行生成的 `data\`。
+- **不想装 Inno Setup**：`build_tools\InnoSetup605\` 是用 innoextract 从官方 `innosetup-6.0.5.exe` 解出来的便携编译器（`ISCC.exe` + `ISCCmplr.dll` + `Setup.e32` 等，约 11MB，已加入 `.gitignore`），解压即用。
+- **中文界面**：`installer\ChineseSimplified.isl` 来自官方 issrc 仓库 `Files/Languages/Unofficial`（6.0.3+ 版本）；`[Languages]` 指向它即可。注意 `installer.iss` 必须保存为 **UTF-8 with BOM**，否则中文会被 Inno 当 ANSI 解析。
+- **配图**：`installer\make_wizard_images.py` 用 Pillow 按软件品牌色（`#6D8BFF`/`#8B5CF6`、深色底）生成 `wizard.bmp`(164×314) 与 `wizard_small.bmp`(55×58)。
+- 命令行静默安装 / 卸载（脚本自动化用）：`字幕同传-1.0.0-安装包.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="D:\某目录"`；卸载 `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`。在 Git Bash 里调用时要加 `MSYS2_ARG_CONV_EXCL="*"`，否则 MSYS 会把 `/VERYSILENT` 当路径改写掉。
+
 ## 运行测试
 
 ```powershell
@@ -142,10 +224,14 @@
 - 本地模型译文质量中等（明显好于逐词直译，但不如大模型/DeepL）；对口语、专有名词可能生硬，可切在线或填 API Key 对比。
 - 默认没有全局快捷键、系统托盘、开机自启；关闭主面板即退出程序。
 - 依赖 `models/` 与 `.venv/` 目录完整；搬移软件时请整个文件夹一起移动（路径含中文已适配）。
-- 后续可做：PyInstaller 单文件/文件夹打包 exe、全局热键、托盘最小化、只显示译文模式、字幕悬浮窗（在选区下方实时显示译文）、读取本地视频字幕轨等。
+- 已有 PyInstaller 文件夹版 exe（`字幕同传.exe`），启动约 2–4 秒；未做单文件 exe 与代码签名（未签名 exe 可能被个别杀毒软件误报）。
+- 后续可做：全局热键、托盘最小化、只显示译文模式、字幕悬浮窗（在选区下方实时显示译文）、读取本地视频字幕轨等。
 
 ## 模型与许可
 
 - OCR：RapidOCR（Apache-2.0），模型 PP-OCRv4（百度 PaddleOCR，Apache-2.0）。
 - 翻译模型：Helsinki-NLP `opus-mt-zh-en`、`opus-mt-en-zh`（CC-BY-4.0），经 CTranslate2 int8 转换用于本机推理。
 - 若重新生成模型（需临时安装 torch/transformers）：`ct2-transformers-converter --model Helsinki-NLP/opus-mt-zh-en --output_dir models/opus-mt-zh-en --quantization int8 --copy_files source.spm target.spm vocab.json`（旧版 `pytorch_model.bin` 需先用 `torch.load(..., weights_only=False)` 重存）；en-zh 同理。
+- 不想装 torch 时，也可直接从 HF 镜像下载社区转换好的 int8 权重（已验证可用，含 `model.bin` / `config.json` / `source.spm` / `target.spm` / `vocab.json`，每个约 81MB）：
+  - `https://hf-mirror.com/sankity/opus-mt-zh-en-ct2-int8/resolve/main/<文件名>` → `models/opus-mt-zh-en/`
+  - `https://hf-mirror.com/sankity/opus-mt-en-zh-ct2-int8/resolve/main/<文件名>` → `models/opus-mt-en-zh/`
