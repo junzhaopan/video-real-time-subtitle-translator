@@ -1,0 +1,9 @@
+PySide6-Essentials==6.12.1
+rapidocr-onnxruntime==1.4.4
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
+numpy==2.5.5
+pillow==13.0.0
+requests==2.34.2
+ctranslate2==4.9.4
+sentencepiece==0.2.3
